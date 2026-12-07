@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bîtu Autoservice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: atelier serios, sigur pe el, fără zgomot.
+   IDEA: jojă de ulei — o linie de ulei care curge de sus în jos odată cu povestea.
+   PICTURE: cadrele video derulate cu scroll-ul, fixate pe ecran.
+   COLOUR and TYPE: grafit + chihlimbar de ulei; Barlow Condensed pe titluri, Barlow pe text.
+   LAYOUT: desktop text stânga / video dreapta; telefon video pe tot ecranul, etape jos. */
+:root{color-scheme:dark;--bg:#0f1113;--panel:#181b1f;--ink:#eef0f2;--mute:#9aa1a9;--oil:#e2a227;--oil2:#7a4a0c;--line:#2a2f35}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px max(4vw,16px);background:linear-gradient(#0f1113ee,#0f111300)}
+.logo{font:800 22px "Barlow Condensed",sans-serif;letter-spacing:.02em}.logo b{color:var(--oil)}
+.nav a.btn{font-weight:600;font-size:15px;padding:10px 16px;border-radius:999px;background:var(--oil);color:#1a1205;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+</style>
+<nav class="nav"><span class="logo">BÎTU <b>AUTOSERVICE</b></span><a class="btn" href="#contact">Programează-te</a></nav>
+
+<style>
+#story{height:520vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(46vw,560px));gap:clamp(24px,4vw,64px);align-items:center;padding:80px max(5vw,16px) 32px;overflow:hidden}
+.copy{display:flex;flex-direction:column;gap:22px;max-width:560px}
+.copy h1{font-size:clamp(38px,5vw,64px);font-weight:800}
+.copy h1 span{color:var(--oil)}
+.lead{color:var(--mute);font-size:17px;margin:0;max-width:46ch}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px;position:relative}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;padding:10px 12px;border-radius:12px;opacity:.38;transform:translateX(0);transition:opacity .35s,background .35s,transform .35s}
+.steps li .n{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:700 15px "Barlow Condensed";transition:.35s}
+.steps li h3{font-size:22px;font-weight:600}
+.steps li p{margin:2px 0 0;font-size:15px;color:var(--mute);max-height:0;overflow:hidden;transition:max-height .4s}
+.steps li.done{opacity:.7}.steps li.done .n{background:var(--oil2);border-color:var(--oil2);color:#ffd88a}
+.steps li.on{opacity:1;background:var(--panel);transform:translateX(6px)}
+.steps li.on .n{background:var(--oil);border-color:var(--oil);color:#1a1205}
+.steps li.on p{max-height:80px}
+.hint{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;transition:opacity .4s}
+.hint i{width:22px;height:34px;border:2px solid var(--mute);border-radius:12px;position:relative}
+.hint i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--oil);animation:dr 1.4s infinite}
+@keyframes dr{0%{transform:translateY(0);opacity:1}100%{transform:translateY(12px);opacity:0}}
+
+.view{position:relative;height:min(calc(100svh - 120px),700px);aspect-ratio:4/5;justify-self:end;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 30px 80px #000a}
+.view canvas{position:absolute;inset:0;width:100%;height:100%}
+.view::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 70%,#0009);pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;color:var(--mute);z-index:2;background:#0b0c0e;transition:opacity .4s}
+.gauge{position:absolute;left:14px;top:16px;bottom:16px;width:6px;border-radius:3px;background:#ffffff1f;z-index:3}
+.gauge b{position:absolute;inset:0 0 auto;height:0;border-radius:3px;background:linear-gradient(var(--oil2),var(--oil))}
+.gauge b::after{content:"";position:absolute;left:50%;bottom:-9px;width:12px;height:12px;margin-left:-6px;background:var(--oil);border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+.tag{position:absolute;right:14px;bottom:14px;z-index:3;font:600 13px Barlow;background:#000a;padding:6px 10px;border-radius:999px;color:#ffd88a}
+
+@media(max-width:820px){
+ .stage{grid-template-columns:1fr;padding:0;align-items:end}
+ .view{position:absolute;inset:0;height:auto;aspect-ratio:auto;border-radius:0;box-shadow:none}
+ .view::after{background:linear-gradient(#0f111399 0,transparent 22%,transparent 40%,#0f1113f2 78%)}
+ .copy{position:relative;z-index:4;padding:0 16px 22px;gap:14px}
+ .copy h1{font-size:clamp(32px,9vw,44px)}
+ .lead{display:none}
+ .steps li{padding:8px 10px;display:none}.steps li.on{display:grid;transform:none;background:#181b1fd9;backdrop-filter:blur(6px)}
+ .gauge{top:72px}
+ .tag{top:72px;bottom:auto}
+}
+</style>
+<section id="story">
+ <div class="stage">
+  <div class="copy">
+   <h1>Schimb complet de ulei la <span>cutia automată</span></h1>
+   <p class="lead">La Bîtu Autoservice schimbăm uleiul, baia de ulei și filtrul. Vezi pas cu pas ce facem cu mașina ta, de la primul strop de ulei vechi.</p>
+   <ol class="steps" id="steps"></ol>
+   <div class="hint" id="hint"><i></i>Derulează ca să urmărești lucrarea</div>
+  </div>
+  <div class="view">
+   <canvas id="cv"></canvas>
+   <div class="gauge"><b id="oil"></b></div>
+   <span class="tag" id="tag">Etapa 1 / 4</span>
+   <div class="load" id="load">Se încarcă 0%</div>
+  </div>
+ </div>
+</section>
+
+<style>
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.band h2{font-size:clamp(32px,4vw,48px);margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h3{font-size:24px;font-weight:600;margin-bottom:6px}.card p{margin:0;color:var(--mute)}
+.cta{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between;background:var(--oil);color:#1a1205;border-radius:22px;padding:clamp(26px,4vw,48px)}
+.cta h2{margin:0;color:#1a1205}.cta p{margin:6px 0 0;font-weight:500}
+.cta a{background:#1a1205;color:#ffd88a;text-decoration:none;font-weight:600;padding:14px 22px;border-radius:999px;white-space:nowrap}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px;text-align:center}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+<section class="band">
+ <h2>Ce include serviciul</h2>
+ <div class="grid">
+  <div class="card"><h3>Ulei original</h3><p>Folosim uleiul recomandat de producătorul cutiei, de exemplu ZF Lifeguard Fluid 8.</p></div>
+  <div class="card"><h3>Baie și filtru noi</h3><p>Înlocuim baia de ulei împreună cu filtrul și garnitura, nu doar uleiul.</p></div>
+  <div class="card"><h3>Schimb complet</h3><p>Circulăm uleiul nou prin cutie până iese curat, nu doar o scurgere parțială.</p></div>
+  <div class="card"><h3>Ulei vechi la vedere</h3><p>Îți arătăm uleiul scos, ca să vezi diferența cu ochii tăi.</p></div>
+ </div>
+ <p class="note">Texte demonstrative, de înlocuit cu cele ale clientului.</p>
+</section>
+<section class="band" id="contact">
+ <div class="cta">
+  <div><h2>Cutia schimbă greu?</h2><p>Programează un schimb complet de ulei la Bîtu Autoservice.</p></div>
+  <a href="tel:+37300000000">Sună acum</a>
+ </div>
+</section>
+<footer>Site creat de <a href="https://www.instagram.com/maxim0211_/">@maxim0211_</a></footer>
+
+<script>
+{
+const N=126, frames=new Array(N), cv=document.getElementById('cv'), cx=cv.getContext('2d');
+const story=document.getElementById('story'), oil=document.getElementById('oil'), tag=document.getElementById('tag');
+const load=document.getElementById('load'), hint=document.getElementById('hint'), list=document.getElementById('steps');
+const steps=[
+ ['Extragerea uleiului vechi','Desfacem dopul și lăsăm uleiul vechi să se scurgă complet.'],
+ ['Schimbarea băii de ulei și a filtrului','Demontăm baia veche, curățăm și scoatem filtrul uzat.'],
+ ['Montarea băii noi','Baie nouă cu filtru integrat, strânsă la cuplul corect.'],
+ ['Schimbul de ulei','Umplem cu ulei nou și îl circulăm prin cutie până iese curat.']
+];
+list.innerHTML=steps.map((s,i)=>`<li><span class="n">${i+1}</span><div><h3>${s[0]}</h3><p>${s[1]}</p></div></li>`).join('');
+const items=[...list.children];
+let cur=-1, ready=0, want=0, drawn=-1;
+
+function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cv.width=r.width*d;cv.height=r.height*d;drawn=-1;paint()}
+function best(i){for(let k=0;k<N;k++){if(frames[i-k]?.complete)return frames[i-k];if(frames[i+k]?.complete)return frames[i+k]}}
+function paint(){
+ const img=best(want); if(!img||!img.naturalWidth)return;
+ if(drawn===want&&img===frames[want])return; drawn=want;
+ const W=cv.width,H=cv.height,s=Math.max(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*s,h=img.naturalHeight*s;
+ cx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+}
+function prog(){const r=story.getBoundingClientRect();return Math.min(Math.max(-r.top/(r.height-innerHeight),0),1)}
+let tick=false;
+function update(){
+ tick=false; const p=prog();
+ want=Math.min(N-1,Math.round(p*(N-1)));
+ oil.style.height=(p*100)+'%';
+ const st=Math.min(steps.length-1,Math.floor(p*steps.length));
+ if(st!==cur){cur=st;items.forEach((li,i)=>{li.classList.toggle('on',i===st);li.classList.toggle('done',i<st)});tag.textContent=`Etapa ${st+1} / ${steps.length}`}
+ hint.style.opacity=p>0.03?0:1;
+ paint();
+}
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(update)}},{passive:true});
+new ResizeObserver(size).observe(cv);
+
+const src=i=>'f/'+String(i+1).padStart(3,'0')+'.webp';
+function get(i){return new Promise(res=>{const im=new Image();im.decoding='async';im.onload=im.onerror=()=>{ready++;load.textContent='Se încarcă '+Math.round(ready/N*100)+'%';if(i===want||!drawn)paint();res()};im.src=src(i);frames[i]=im})}
+(async()=>{
+ await get(0); load.style.opacity=0; setTimeout(()=>load.remove(),450); update();
+ const order=[];for(let step=16;step>=1;step=step>>1)for(let i=0;i<N;i+=step)if(!frames[i]&&!order.includes(i))order.push(i);
+ for(let i=0;i<order.length;i+=8)await Promise.all(order.slice(i,i+8).map(get));
+ drawn=-1;paint();
+})();
+}
+</script>
+</body>
+</html>
